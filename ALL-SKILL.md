@@ -224,7 +224,7 @@ The Discord webhook URL was shared in chat earlier and should be treated as expo
 
 ## OpenCode summary
 
-OpenCode V2. Global config `~/.config/opencode/opencode.json`. Skills under `~/.config/opencode/skills/*/SKILL.md`. `opencode reload`. `opencode service status`. API `opencode api`. No secrets. See OpenCode docs. `caveman` instruction. `CODE_WD=/home/codespace`.
+OpenCode V2. Global config `~/.config/opencode/opencode.json`. Skills under `~/.config/opencode/skills/*/SKILL.md`. `opencode reload`. `opencode service status`. API `opencode api`. No secrets. See OpenCode docs. `caveman` instruction. `CODE_CWD=/home/codespace`.
 ## Project preferences
 
 # Project preferences — moderate-bot
