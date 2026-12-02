@@ -1,0 +1,39 @@
+{
+  "name": "moderate-bot",
+  "version": "1.0.0",
+  "description": "Owner-only Discord control bot for a GitHub Codespace and the local OpenCode installation.",
+  "main": "src/index.js",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "start:bg": "bash scripts/start-bg.sh",
+    "boot": "bash scripts/codespace-boot.sh",
+    "watchdog:bg": "bash scripts/watchdog-start.sh",
+    "watchdog": "node src/watchdog.js",
+    "keepalive:start": "bash scripts/keepalive-start.sh",
+    "keepalive:stop": "bash scripts/keepalive-stop.sh",
+    "keepalive:disable": "bash scripts/keepalive-disable.sh",
+    "restart:bg": "bash scripts/restart-bg.sh",
+    "stop": "bash scripts/stop.sh",
+    "status": "bash scripts/status.sh",
+    "deploy": "node src/deploy-commands.js",
+    "check": "find src test -type f -name '*.js' -print0 | xargs -0 -n1 node --check",
+    "test": "node --test"
+  },
+  "keywords": [
+    "discord",
+    "opencode",
+    "codespace",
+    "bot"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10"
+  }
+}
