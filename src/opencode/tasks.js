@@ -6,6 +6,7 @@ const { redact } = require('../lib/redaction');
 const { formatDuration, sleep, splitMessage, truncate } = require('../lib/format');
 const { createNotifier } = require('./notifier');
 const { autoCommitPush } = require('./git');
+const { isRateLimitError } = require('./client');
 
 const MAX_FINAL_EMBED_CHARS = 3_500;
 
@@ -17,7 +18,6 @@ function promptForTask(task, directory) {
     `Working directory: ${directory}`,
     '',
     'Complete the task using your normal tools. Do not print, commit, or otherwise expose tokens, API keys, environment variables, or OpenCode configuration. Do not install a second OpenCode instance.',
-    'Use the `caveman` skill if it is available. Keep progress notes and final output terse to save tokens; do not restate the task.',
     'When you finish, reply with a concise plain-text summary of what changed and what you verified. If you are blocked, say exactly what is needed.',
   ].join('\n');
 }
@@ -168,20 +168,64 @@ class TaskManager {
       const startMessage = await notifier.send({ embeds: [startEmbed] });
 
       const startedAt = Date.now();
+      const prompt = promptForTask(task, this.config.code.cwd);
       try {
-        await this.opencode.sendPrompt(session.id, promptForTask(task, this.config.code.cwd));
+        await this.opencode.sendPrompt(session.id, prompt);
       } catch (error) {
-        await notifier
-          .edit(startMessage, {
-            embeds: [
-              new EmbedBuilder()
-                .setTitle('❌ Could not start OpenCode task')
-                .setColor(0xed4245)
-                .setDescription(truncate(redact(error.message), 1_800)),
-            ],
-          })
-          .catch(() => {});
-        throw error;
+        if (isRateLimitError(error)) {
+          const tried = new Set(model ? [`${model.providerID}/${model.id}`] : []);
+          let started = false;
+          let lastError = error;
+
+          // Keep trying other active, tool-capable models until one accepts it.
+          for (let attempt = 0; attempt < 20; attempt += 1) {
+            const fallback = await this.opencode
+              .resolveModel(this.config.code.cwd, { ignoreConfigured: true, exclude: [...tried] })
+              .catch(() => null);
+            if (!fallback) break;
+
+            const key = `${fallback.providerID}/${fallback.id}`;
+            if (tried.has(key)) break;
+            tried.add(key);
+
+            try {
+              await this.opencode.switchModel(session.id, fallback);
+              await this.opencode.sendPrompt(session.id, prompt);
+              model = fallback;
+              started = true;
+              break;
+            } catch (retryError) {
+              lastError = retryError;
+              if (!isRateLimitError(retryError)) break;
+            }
+          }
+
+          if (!started) {
+            await notifier
+              .edit(startMessage, {
+                embeds: [
+                  new EmbedBuilder()
+                    .setTitle('❌ Could not start OpenCode task')
+                    .setColor(0xed4245)
+                    .setDescription(truncate(redact(lastError.message), 1_800)),
+                ],
+              })
+              .catch(() => {});
+            throw lastError;
+          }
+        } else {
+          await notifier
+            .edit(startMessage, {
+              embeds: [
+                new EmbedBuilder()
+                  .setTitle('❌ Could not start OpenCode task')
+                  .setColor(0xed4245)
+                  .setDescription(truncate(redact(error.message), 1_800)),
+              ],
+            })
+            .catch(() => {});
+          throw error;
+        }
       }
 
       const job = {

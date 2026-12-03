@@ -7,7 +7,7 @@ model: opencode/deepseek-v4.1-flash-free#low
 
 # VPS/VM setup
 
-Use `caveman`, `everything`. Terse. No secrets.
+Use `everything`. No secrets.
 
 1. `curl -fsSL https://opencode.ai/v2/install | bash`. Approval.
 2. `opencode pair --remote --yes`. Print only pair link. No password/token.
