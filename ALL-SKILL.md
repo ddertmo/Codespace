@@ -365,3 +365,19 @@ DISCORD_ALLOWED_USER_IDS=
 # OPENCODE_URL=http://127.0.0.1:49374
 # OPENCODE_SERVICE_FILE=/home/codespace/.config/opencode/service.json
 # LOG_LEVEL=info
+
+## Current runtime notes
+
+- `/panel`, `/ping`, `/status`, `/terminal`, `/code`, `/restart`, `/opencode status`, `/start codespace`, `/stop`.
+- `/panel` buttons; `/terminal` `/code` Discord modals; no plain-text slash replacement.
+- `/code` `CODE_CWD=/home/codespace`, `OPENCODE_MODEL=opencode/deepseek-v4.1-flash-free#low`, `caveman`, model fallback, no secrets.
+- OpenCode done/interrupted/error alerts `OPENCODE_SESSION_WEBHOOK_URL`; fallback `DISCORD_WEBHOOK_URL`; summary/error; Discord 1900 cap; `/code` no duplicate.
+- VM alerts `DISCORD_WEBHOOK_URL`; watchdog `WATCHDOG_WEBHOOK_URL`.
+- `CODE_AUTO_COMMIT_PUSH=` blank on other; `DISCORD_ALLOWED_USER_IDS=`; `DISCORD_OWNER_ID=<id>`; no secret copying.
+- `.opencode/agents/codespace-setup.md`.
+
+## New OpenCode alert preference
+
+- `OPENCODE_SESSION_WEBHOOK_URL=<Discord webhook>`.
+- done/interrupted/error + summary.
+- no `/code` duplicate. no secrets.
